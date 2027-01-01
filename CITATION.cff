@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite this software version when using these implementations or synthetic summaries."
+title: "Local Crossing Windows and Relative-Motion Margins for Automated Driving"
+type: software
+version: 1.0.0
+license: MIT
+authors:
+  - family-names: Liu
+    given-names: Ze
+  - family-names: Ma
+    given-names: Dongxin
+  - family-names: Cai
+    given-names: Yingfeng
+  - family-names: Wang
+    given-names: Hai
+  - family-names: Chen
+    given-names: Long
+keywords:
+  - motion planning
+  - automated driving
+  - synthetic traffic
+  - collision checking
