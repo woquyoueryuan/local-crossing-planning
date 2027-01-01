@@ -1,12 +1,42 @@
 # Local Crossing Windows and Relative-Motion Margins for Automated Driving
 
-**Synthetic replication · v1.1.0**
+**Synthetic replication · v1.2.0**
 
 This repository contains the C++ planning kernels, Python closed-loop simulator,
 two frozen models trained in simulation and compact numerical results for the
 paper. The package lets readers check a statistic from paired outcomes, replay
 individual decisions, or run a complete synthetic schedule. It has no network
 dependency after installation.
+
+## What changed in v1.2.0
+
+The [common-time study](common_time/README.md) tests three ways of scoring
+a moving pair. G scores the sampled pose. M subtracts projected half-step
+motion on each axis. C minimizes the maximum signed gap across all axes at
+a single time. The sign of C is exact under local translation at fixed
+headings. Continuous collision detection is established work. The study
+asks when the score matters for the control command.
+
+* Among 57,251 decisions with multiple first commands, cost bounds certified
+  50,583 unchanged for any intermediate margin at fixed tuning. For 29
+  decisions, no shared convex nonincreasing penalty on the static minima
+  could recover the C command. The [inverse test](common_time/inverse.md)
+  includes 39 exclusion certificates across two reference scores. Ten
+  decisions excluded both references. The 29 and ten decisions contain
+  15 and three distinct candidate tables, respectively. Shared histories
+  can produce repeated decisions.
+* No setting met both calibration floors on the six-setting grid. The specified
+  shortfall rule selected (1.20 m, 125) for G and M and (0.90 m, 250) for C.
+  On 288 held-out starts the 50 Hz near counts were 73, 70 and 90. C minus
+  G was +5.90 percentage points (95% paired interval +1.39 to +10.42).
+  The independently selected policies differed in tuning as well as geometry.
+  The planned M arm at C's setting had 87 near encounters. The subsequent
+  exploratory crossover uses the same starts. At equal settings the near
+  counts for C versus G were 90 versus 110 and 69 versus 73, with fewer
+  goals for C in both comparisons. The ordering depends on calibration.
+* On 144 additional crossing starts at identical tuning all three methods
+  had the same near and contact indicators. A new command alone does not
+  establish a benefit.
 
 ## Results you can check
 
@@ -41,6 +71,8 @@ NumPy or pandas. They read scalar results and do not start a simulator.
     python -B disturbance.py
     python -B comparison/compare.py
     python -B margins/analyze.py
+    python -B common_time/check.py
+    python -B common_time/verify_witnesses.py
 
 | File | Purpose |
 | --- | --- |
