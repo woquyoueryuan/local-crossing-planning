@@ -1,6 +1,6 @@
 # Local Crossing Windows and Relative-Motion Margins for Automated Driving
 
-**Synthetic replication · v1.0.0**
+**Synthetic replication · v1.1.0**
 
 This repository contains the C++ planning kernels, Python closed-loop simulator,
 two frozen models trained in simulation and compact numerical results for the
@@ -16,11 +16,19 @@ dependency after installation.
 | Perturbed intersections | 48 starts per planner | Near encounters increased from 17 to 33 with local reservations |
 | Static vs. relative-motion margins | Two cohorts of 144 starts each | Near encounters fell from 45 to 36 and 55 to 47 |
 | Non-crossing follow-up | 216 starts per planner | Near encounters fell from 82 to 67 with three contacts under each policy |
+| Static penalty test on separate seeds | 216 starts per planner | Original static, dynamic and calibrated static policies had 80, 64 and 42 near encounters, respectively |
 | Restoring rear terms | 256 pressure pairs | Mean minimum clearance changed by +0.049 m to the original follower and −0.100 m to the original leader |
 
 The baseline in the first row is FullWidth. Its time difference does not apply
 to other methods. Near encounters include contacts and use a 0.5 m threshold.
 These tests do not establish a general reduction in contacts or guarantee safety.
+
+The original static setting is a limited reference. Of three stronger
+penalties, a 1.20 m static threshold was selected on earlier seeds. On 216
+separate starts the dynamic policy had 10.19 percentage points more near
+encounters than this selected reference (95% paired interval 4.63 to 15.74).
+Both made contact three times. The evidence does not show that relative
+motion is preferable to a calibrated static penalty.
 
 ## Quick checks
 
@@ -32,12 +40,15 @@ NumPy or pandas. They read scalar results and do not start a simulator.
     python -B evidence/recompute.py
     python -B disturbance.py
     python -B comparison/compare.py
+    python -B margins/analyze.py
 
 | File | Purpose |
 | --- | --- |
 | [Evidence guide](evidence/README.md) | Denominators, synthetic outcomes and whole-seed resampling |
 | [Matched references](comparison/README.md) | Exploratory comparison of Slot, FullWidth, NoSweep, CEM384, FrenetOpt and MPPI |
 | [Disturbance analysis](disturbance.py) | Post hoc breakdown by behavioral, intent and sensor shift across 432 non-crossing pairs |
+| [Screened drive verification](comparison/verify.py) | Re-run all 576 screened drives and check six outcomes per drive |
+| [Static penalty calibration](margins/README.md) | Select a stronger static penalty on old seeds and test on a separate set of 216 starts |
 | [Grid audit](audit_50hz.py) | Re-execute two specified merges and reconstruct intersample contacts |
 | [Core controller](mac_cbf/slot4.cpp) | Candidate generation and local and relative-motion costs |
 | [Reference implementation](mac_cbf/frenet_reference.py) | Tracked polynomial lattice |
