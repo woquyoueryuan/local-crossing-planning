@@ -1,6 +1,6 @@
 # Local Crossing Windows and Relative-Motion Margins for Automated Driving
 
-**Synthetic replication · v1.2.0**
+**Synthetic replication · v1.3.0**
 
 This repository contains the C++ planning kernels, Python closed-loop simulator,
 two frozen models trained in simulation and compact numerical results for the
@@ -8,7 +8,30 @@ paper. The package lets readers check a statistic from paired outcomes, replay
 individual decisions, or run a complete synthetic schedule. It has no network
 dependency after installation.
 
-## What changed in v1.2.0
+## Sensor disturbance study in v1.3.0
+
+The [sensor study](sensor/README.md) adds bounded tracking updates, lane
+recovery and progress costs, separate calibration for static and common-time
+planning, and paired tests on 576 new starts. The 192 starts with disturbed
+measurements are part of that total. The study distinguishes a change to
+the complete controller from a change to the clearance score alone.
+The previous negative result and all of its synthetic inputs remain available.
+
+On 192 sensor starts the original calibrated static policy had 67 near
+encounters, six contacts and 97 goals. The updated common-time policy
+had 25, two and 164. The updated static selection had 40, five and 164.
+At the same 1.75 m onset as the common-time selection, static scoring
+gave 29, three and 163. Comparisons with the original static policy cover
+changes to tracking, recovery costs, tuning and the margin itself.
+
+Across all 576 starts the updated common-time and static selections had
+68 versus 109 near encounters, six versus 11 contacts and 449 versus
+469 goals. The overall goal loss, the three contacts versus none for
+the original static policy on perturbed crossings and the timing of
+exploratory analyses are part of the result. See the sensor guide for
+the reciprocal match and the separate fresh-seed check.
+
+## Common-time study in v1.2.0
 
 The [common-time study](common_time/README.md) tests three ways of scoring
 a moving pair. G scores the sampled pose. M subtracts projected half-step
@@ -57,8 +80,8 @@ The original static setting is a limited reference. Of three stronger
 penalties, a 1.20 m static threshold was selected on earlier seeds. On 216
 separate starts the dynamic policy had 10.19 percentage points more near
 encounters than this selected reference (95% paired interval 4.63 to 15.74).
-Both made contact three times. The evidence does not show that relative
-motion is preferable to a calibrated static penalty.
+Both made contact three times. That comparison favored the calibrated
+static penalty on near encounters.
 
 ## Quick checks
 
@@ -73,9 +96,12 @@ NumPy or pandas. They read scalar results and do not start a simulator.
     python -B margins/analyze.py
     python -B common_time/check.py
     python -B common_time/verify_witnesses.py
+    python -B sensor/design.py
+    python -B sensor/analyze.py
 
 | File | Purpose |
 | --- | --- |
+| [Sensor study](sensor/README.md) | Calibration, tracking, effectiveness, stress tests and attribution |
 | [Evidence guide](evidence/README.md) | Denominators, synthetic outcomes and whole-seed resampling |
 | [Matched references](comparison/README.md) | Exploratory comparison of Slot, FullWidth, NoSweep, CEM384, FrenetOpt and MPPI |
 | [Disturbance analysis](disturbance.py) | Post hoc breakdown by behavioral, intent and sensor shift across 432 non-crossing pairs |
@@ -209,5 +235,6 @@ uses a project implementation of the sampling approach of Williams et al.
 
 This archive covers selected simulations. It excludes recorded trajectories,
 site adapters, images, manuscript files, raw calibration histories, complete
-logs, offline predictor benchmarks and hardware timing studies. It does not
+logs and offline predictor benchmarks. It includes the six-start sensor
+timing benchmark. It does not
 reconstruct eight-site replay results or estimate real-world collision rates.

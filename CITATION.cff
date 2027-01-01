@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite this software version when using these implementations or synthetic summaries."
 title: "Local Crossing Windows and Relative-Motion Margins for Automated Driving"
 type: software
-version: 1.2.0
+version: 1.3.0
 license: MIT
 authors:
   - family-names: Liu
